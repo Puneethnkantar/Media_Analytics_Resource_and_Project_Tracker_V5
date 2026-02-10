@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Tracker - Staffing & Utilization Dashboard</title>
+    <meta name="description"
+        content="Staffing Skill Management and Resource Utilization Dashboard for Media Analytics MMM">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">📊</span>
+                    <span class="logo-text">Resource Tracker</span>
+                </div>
+                <button id="sidebar-toggle" class="sidebar-toggle" title="Toggle Sidebar">
+                    <span class="toggle-icon">❮</span>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-view="projects">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-label">Projects</span>
+                </a>
+                <a href="#" class="nav-item" data-view="timeline">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-label">Project Deepdive</span>
+                </a>
+                <a href="#" class="nav-item" data-view="resources">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">Resources</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button id="mobile-toggle" class="mobile-toggle" title="Open Menu">☰</button>
+                    <h1 id="page-title">Overview</h1>
+                    <p id="page-subtitle">Staffing Skill Management & Resource Utilization</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" id="global-search" placeholder="Search resources...">
+                    </div>
+                    <button id="add-project-btn" class="add-project-btn" title="Add New Project" style="display: none;">
+                        <span class="btn-icon">+</span>
+                        <span class="btn-text">Add Project</span>
+                    </button>
+                    <button id="add-employee-btn" class="add-project-btn" title="Add New Employee"
+                        style="display: none;">
+                        <span class="btn-icon">+</span>
+                        <span class="btn-text">Add Employee</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Add Project Modal -->
+            <div id="add-project-modal" class="modal-overlay">
+                <div class="modal-container">
+                    <div class="modal-header">
+                        <h2>Add New Project</h2>
+                        <button class="modal-close" id="modal-project-close-btn">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="add-project-form">
+                            <div class="form-group full-width" style="margin-bottom: 20px;">
+                                <label for="project-name">Project Name *</label>
+                                <input type="text" id="project-name" placeholder="e.g., 3M, 7-Eleven, AB Foods"
+                                    required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="maconomy-id">Maconomy ID * (Max 15 chars)</label>
+                                    <input type="text" id="maconomy-id" placeholder="e.g., PRJ001" required
+                                        maxlength="15">
+                                </div>
+                                <div class="form-group">
+                                    <label for="model-id">Model ID * (Max 15 chars)</label>
+                                    <input type="text" id="model-id" placeholder="e.g., MDL0001" required
+                                        maxlength="15">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="model-type">Model Type *</label>
+                                    <select id="model-type" required>
+                                        <option value="">Select Model Type</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="complexity">Complexity *</label>
+                                    <select id="complexity" required>
+                                        <option value="">Select Complexity</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="start-date">Start Date *</label>
+                                    <input type="date" id="start-date" required min="2022-01-01" max="2032-12-31">
+                                </div>
+                                <div class="form-group">
+                                    <label for="end-date">End Date *</label>
+                                    <input type="date" id="end-date" required min="2022-01-01" max="2032-12-31">
+                                </div>
+                            </div>
+                            <!-- Health field removed as per request -->
+                            <div class="form-group full-width">
+                                <label for="resource-input">Allocate Resources</label>
+                                <div class="resource-input-container">
+                                    <select id="resource-select"
+                                        style="flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-tertiary); color: var(--text-primary);">
+                                        <option value="">Select Resource</option>
+                                    </select>
+                                    <button type="button" id="add-resource-btn" class="add-resource-btn">Add</button>
+                                </div>
+                                <div id="allocated-resources-list" class="allocated-resources-list"></div>
+                                <small class="form-hint">Only employees from Team Overview can be selected.</small>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancel-project-btn">Cancel</button>
+                                <button type="submit" class="btn-primary">Create Project</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Employee Modal -->
+            <div id="add-employee-modal" class="modal-overlay">
+                <div class="modal-container">
+                    <div class="modal-header">
+                        <h2>Add New Employee</h2>
+                        <button class="modal-close" id="modal-employee-close-btn">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="add-employee-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="emp-name">Name *</label>
+                                    <input type="text" id="emp-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="emp-manager">Manager *</label>
+                                    <input type="text" id="emp-manager" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="emp-role">Role *</label>
+                                    <select id="emp-role" required>
+                                        <option value="">Select Role</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="emp-join-date">HAI Joining Date *</label>
+                                    <input type="date" id="emp-join-date" required min="2022-01-01">
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <h3>Skills</h3>
+                                <div class="form-row" id="emp-skills-container">
+                                    <!-- Skills dropdowns will be populated here -->
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="emp-projects">Current Projects</label>
+                                <input type="text" id="emp-projects" placeholder="e.g., 3M, Tesco (Optional)">
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancel-employee-btn">Cancel</button>
+                                <button type="submit" class="btn-primary">Add Employee</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Overview View -->
+                <section id="view-overview" class="view active">
+                    <div class="stats-grid">
+                        <div class="stat-card gradient-purple">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="total-resources">0</span>
+                                <span class="stat-label">Total Resources</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-blue">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="allocated-resources">0</span>
+                                <span class="stat-label">Allocated to Projects</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-green">
+                            <div class="stat-icon">🎓</div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="hai-trained">0</span>
+                                <span class="stat-label">HAI Trained</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-orange">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="utilization-rate">0%</span>
+                                <span class="stat-label">Utilization Rate</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <h3>Role Distribution</h3>
+                            <div class="chart-container" id="role-chart"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Skill Level Distribution</h3>
+                            <div class="chart-container" id="skill-chart"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Business Health Summary (RAG)</h3>
+                            <div class="chart-container" id="health-distribution-chart"></div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <h3>Organizational Capacity (Quarterly)</h3>
+                            <div class="chart-container" id="capacity-forecast-chart"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Competency Gaps & Training Needs</h3>
+                            <div class="chart-container" id="competency-gap-chart"></div>
+                        </div>
+                    </div>
+
+                    <div class="charts-row">
+                        <div class="chart-card wide">
+                            <h3>Platform Capacity Overview</h3>
+                            <div class="capacity-bars" id="capacity-overview"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Resources View (Merged) -->
+                <section id="view-resources" class="view">
+                    <div class="cockpit-tabs" style="margin-bottom: 20px;">
+                        <button class="cockpit-tab active" data-res-tab="team">Team Overview</button>
+                        <button class="cockpit-tab" data-res-tab="skills">Skill Inventory</button>
+                        <button data-res-tab="allocate" class="cockpit-tab">Find and Allocate Resource</button>
+
+                    </div>
+
+                    <div id="res-tab-allocate" class="cockpit-view">
+                        <div class="allocation-container">
+                            <form id="allocate-resource-form">
+                                <div id="allocate-step1-content">
+                                    <div class="allocation-header">
+                                        <h2 style="margin-bottom: 20px; color: var(--accent-purple);">Find your Resource
+                                        </h2>
+                                    </div>
+
+                                    <div class="allocation-body">
+                                        <div id="allocate-resource-form-step1">
+                                            <!-- SKILL FILTER SECTION -->
+                                            <h3 class="section-title">Filter by Skills</h3>
+
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label for="alloc-product-type">Product Type</label>
+                                                    <select id="alloc-product-type">
+                                                        <option value="">Any</option>
+                                                        <option value="hai">HAI</option>
+                                                        <option value="athena">Athena</option>
+                                                        <option value="custom">Custom</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-row">
+                                                <div class="form-group" id="alloc-model-type-group">
+                                                    <label for="alloc-skill-type">Model Type</label>
+                                                    <select id="alloc-skill-type">
+                                                        <option value="">Any</option>
+                                                        <option value="haiSales">HAI Sales</option>
+                                                        <option value="haiDI">HAI D/I</option>
+                                                        <option value="haiLT">HAI LT</option>
+                                                        <option value="haiPF">HAI PF</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="alloc-skill-level">Skill Level</label>
+                                                    <select id="alloc-skill-level" disabled>
+                                                        <option value="">Select Model First</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <!-- ROLE + DATES + HRS -->
+                                            <h3 class="section-title">Assignment Details</h3>
+
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label for="alloc-role">Role *</label>
+                                                    <select id="alloc-role" required>
+                                                        <option value="">Select Role</option>
+                                                        <option>DMM</option>
+                                                        <option>DMM/PL</option>
+                                                        <option>Data Analyst</option>
+                                                        <option>Lead</option>
+                                                        <option>Modeler</option>
+                                                        <option>Non MMM</option>
+                                                        <option>PL</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label for="alloc-hrs">Hours / Week *</label>
+                                                    <input type="number" id="alloc-hrs" placeholder="e.g. 20"
+                                                        required />
+                                                </div>
+                                            </div>
+
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label for="alloc-start">Start Date *</label>
+                                                    <input type="date" id="alloc-start" required />
+                                                    <div class="duration-shortcuts" style="margin-top: 10px;">
+                                                        <button type="button" class="duration-btn" data-weeks="4">Next
+                                                            4w</button>
+                                                        <button type="button" class="duration-btn" data-weeks="6">Next
+                                                            6w</button>
+                                                        <button type="button" class="duration-btn" data-weeks="8">Next
+                                                            8w</button>
+                                                        <button type="button" class="duration-btn" data-weeks="10">Next
+                                                            10w</button>
+                                                        <button type="button" class="duration-btn" data-weeks="12">Next
+                                                            12w</button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label for="alloc-end">End Date *</label>
+                                                    <div class="date-input-wrapper">
+                                                        <input type="date" id="alloc-end" required />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- ACTION BUTTONS -->
+                                            <div class="form-actions">
+                                                <button type="button" class="btn-primary" id="btn-get-resource">Find
+                                                    Resources</button>
+                                            </div>
+
+                                            <!-- RESOURCE LIST POP AREA -->
+                                            <div id="resource-results" class="resource-results"></div>
+
+                                            <!-- Final Allocate Button -->
+                                            <div class="form-actions" id="allocate-final-wrapper" style="display:none;">
+                                                <button type="button" class="btn-accent" id="btn-final-allocate">Next:
+                                                    Select Project</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- STEP 2: PROJECT SELECTION -->
+                                <div id="allocate-project-selection-step" style="display:none; padding-top: 1rem;">
+                                    <!-- Selected Resource Summary -->
+                                    <div id="selected-resource-summary"
+                                        style="background: rgba(139, 92, 246, 0.1); border: 1px solid var(--accent-color); border-radius: 6px; padding: 1rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem;">
+                                        <div
+                                            style="width: 48px; height: 48px; background: var(--accent-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.4rem;">
+                                            <span id="summary-res-initials">AB</span>
+                                        </div>
+                                        <div style="flex: 1;">
+                                            <h4 id="summary-res-name"
+                                                style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">
+                                                Resource Name</h4>
+                                            <p id="summary-res-role"
+                                                style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">Role
+                                            </p>
+                                        </div>
+                                        <div id="summary-res-dates"
+                                            style="text-align: right; color: var(--accent-purple); font-weight: 500;">
+                                            <!-- Dates will be inserted here -->
+                                        </div>
+                                    </div>
+
+                                    <h3>Select Project to Allocate</h3>
+                                    <div class="form-group">
+                                        <label for="final-alloc-project-select">Project *</label>
+                                        <select id="final-alloc-project-select"
+                                            style="width:100%; padding:0.8rem; background:var(--bg-secondary); border:1px solid var(--border-color); color:var(--text-primary); border-radius:6px; font-size: 1rem;">
+                                            <option value="">Select a Project...</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-actions"
+                                        style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                                        <button type="button" class="btn-secondary"
+                                            id="btn-back-to-resources">Back</button>
+                                        <button type="button" class="btn-accent" id="btn-confirm-allocation">Confirm
+                                            Allocation</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <script>
+                        // --- Allocate Resource Modal wiring ---
+                        // --- Allocate Resource Modal wiring ---
+                        // --- Allocate Resource Modal wiring ---
+                        // --- Allocate Resource Modal wiring ---
+                        (function () {
+
+                            const modal = document.getElementById("res-tab-allocate");
+                            const getResBtn = document.getElementById("btn-get-resource");
+                            const resultsDiv = document.getElementById("resource-results");
+                            const finalAllocateWrapper = document.getElementById("allocate-final-wrapper");
+                            const finalAllocateBtn = document.getElementById("btn-final-allocate"); // Now "Next"
+
+                            // Step 2 Elements
+                            const projectStep = document.getElementById("allocate-project-selection-step");
+                            const projectSelect = document.getElementById("final-alloc-project-select");
+                            const backBtn = document.getElementById("btn-back-to-resources");
+                            const confirmBtn = document.getElementById("btn-confirm-allocation");
+
+                            // Summary Elements
+                            const sumName = document.getElementById("summary-res-name");
+                            const sumRole = document.getElementById("summary-res-role");
+                            const sumInitials = document.getElementById("summary-res-initials");
+                            const sumDates = document.getElementById("summary-res-dates");
+                            const step1Content = document.getElementById("allocate-step1-content");
+
+                            // Consolidated Skill Filters
+                            const productType = document.getElementById("alloc-product-type");
+                            const modelTypeGroup = document.getElementById("alloc-model-type-group");
+                            const skillType = document.getElementById("alloc-skill-type");
+                            const skillLevel = document.getElementById("alloc-skill-level");
+
+                            function toggleStep1(show) {
+                                step1Content.style.display = show ? "block" : "none";
+                            }
+
+                            function toggleStep2(show) {
+                                projectStep.style.display = show ? "block" : "none";
+                            }
+
+                            function resetForm() {
+                                document.getElementById("allocate-resource-form").reset();
+                                resultsDiv.innerHTML = "";
+                                sumDates.innerHTML = "";
+                                toggleStep1(true);
+                                toggleStep2(false);
+                                finalAllocateWrapper.style.display = "none";
+
+                                handleProductTypeChange(); // Initialize visibility
+                            }
+
+                            function populateSkillLevels(type) {
+                                if (!type) {
+                                    const pType = productType.value;
+                                    const placeholder = (pType === 'hai') ? 'Select Model First' : 'Select Type First';
+                                    skillLevel.innerHTML = `<option value="">${placeholder}</option>`;
+                                    skillLevel.disabled = true;
+                                    return;
+                                }
+
+                                const resources = appState.data.resources || [];
+                                const levels = new Set();
+                                resources.forEach(r => {
+                                    const sl = r.skillLevels || {};
+                                    const level = sl[type] || 'Not Trained';
+                                    if (level !== 'Not Trained') levels.add(level);
+                                });
+
+                                skillLevel.innerHTML = '<option value="">Any</option>';
+                                [...levels].sort().forEach(lvl => {
+                                    skillLevel.innerHTML += `<option value="${lvl}">${lvl}</option>`;
+                                });
+                                skillLevel.disabled = false;
+                            }
+
+                            function handleProductTypeChange() {
+                                const pType = productType.value;
+                                if (pType === 'hai') {
+                                    modelTypeGroup.style.display = 'flex';
+                                    populateSkillLevels(skillType.value);
+                                } else if (pType === 'athena' || pType === 'custom') {
+                                    modelTypeGroup.style.display = 'none';
+                                    populateSkillLevels(pType);
+                                } else {
+                                    modelTypeGroup.style.display = 'flex'; // default
+                                    populateSkillLevels('');
+                                }
+                            }
+
+                            productType.addEventListener('change', handleProductTypeChange);
+
+                            // Listen for Skill Type change (only relevant for HAI)
+                            skillType.addEventListener('change', (e) => {
+                                if (productType.value === 'hai') {
+                                    populateSkillLevels(e.target.value);
+                                }
+                            });
+
+                            // Duration Shortcut logic
+                            document.querySelectorAll('.duration-btn').forEach(btn => {
+                                btn.addEventListener('click', () => {
+                                    const startInput = document.getElementById("alloc-start");
+                                    const endInput = document.getElementById("alloc-end");
+
+                                    // Auto-populate start date if empty
+                                    if (!startInput.value) {
+                                        const today = new Date();
+                                        // Adjust for timezone offset to get correct YYYY-MM-DD
+                                        const offset = today.getTimezoneOffset();
+                                        const todayLocal = new Date(today.getTime() - (offset * 60 * 1000));
+                                        startInput.value = todayLocal.toISOString().split('T')[0];
+                                    }
+
+                                    const weeks = parseInt(btn.dataset.weeks);
+                                    const startDate = new Date(startInput.value);
+                                    const endDate = new Date(startDate);
+                                    endDate.setDate(startDate.getDate() + (weeks * 7));
+
+                                    // Format as YYYY-MM-DD
+                                    endInput.value = endDate.toISOString().split('T')[0];
+                                });
+                            });
+
+                            function populateProjectDropdown() {
+                                const projects = appState.data.projects || [];
+                                const uniqueProjects = [...new Set(projects.map(p => p.Project_Name))].sort();
+
+                                projectSelect.innerHTML = '<option value="">Select a Project...</option>';
+                                uniqueProjects.forEach(p => {
+                                    projectSelect.innerHTML += `<option value="${p}">${p}</option>`;
+                                });
+                            }
+
+                            // Tab Change Listener (reset form when tab is clicked)
+                            document.querySelectorAll('[data-res-tab="allocate"]').forEach(btn => {
+                                btn.addEventListener("click", () => {
+                                    resetForm();
+                                });
+                            });
+
+                            // ---------------------------
+                            // GET RESOURCES (FILTER LOGIC)
+                            // ---------------------------
+                            getResBtn.addEventListener("click", () => {
+                                const role = document.getElementById("alloc-role").value;
+                                const pType = productType.value;
+                                const sType = skillType.value;
+                                const sLevel = skillLevel.value;
+                                const hWk = parseFloat(document.getElementById("alloc-hrs").value) || 0;
+                                const startStr = document.getElementById("alloc-start").value;
+                                const endStr = document.getElementById("alloc-end").value;
+
+                                // Calculate target weeks for availability if dates are provided
+                                let targetWeekIndices = [];
+                                if (startStr && endStr) {
+                                    const baseDate = new Date('2026-01-05');
+                                    const startDate = new Date(startStr);
+                                    const endDate = new Date(endStr);
+
+                                    const startDiff = startDate - baseDate;
+                                    const endDiff = endDate - baseDate;
+                                    const startWeek = Math.floor(startDiff / (7 * 24 * 60 * 60 * 1000));
+                                    const endWeek = Math.floor(endDiff / (7 * 24 * 60 * 60 * 1000));
+
+                                    for (let i = startWeek; i <= endWeek; i++) {
+                                        if (i >= 0 && i < 52) targetWeekIndices.push(i);
+                                    }
+                                }
+
+                                let matches = (appState.data.resources || []).filter(r => {
+                                    // 1. Role Filter
+                                    if (role && r.role !== role) return false;
+
+                                    // 2. Product Type & Model/Skill Filter
+                                    if (pType) {
+                                        const sl = r.skillLevels || {};
+                                        let targetKey = pType;
+
+                                        if (pType === 'hai') {
+                                            if (sType) {
+                                                targetKey = sType;
+                                            } else {
+                                                const hasAnyHai = sl.haiSales !== 'Not Trained' || sl.haiDI !== 'Not Trained' ||
+                                                    sl.haiLT !== 'Not Trained' || sl.haiPF !== 'Not Trained';
+                                                if (!hasAnyHai) return false;
+                                            }
+                                        }
+
+                                        if (targetKey !== 'hai') {
+                                            const rLevel = sl[targetKey] || 'Not Trained';
+                                            if (sLevel) {
+                                                if (rLevel !== sLevel) return false;
+                                            } else {
+                                                if (rLevel === 'Not Trained') return false;
+                                            }
+                                        }
+                                    }
+
+                                    // 3. Availability Filter
+                                    r.weeklyData = []; // Clear previous data
+                                    if (targetWeekIndices.length > 0) {
+                                        const weeklyStaffing = appState.data.weeklyStaffing || [];
+                                        const resourceAllocs = weeklyStaffing.filter(w => String(w.WD_ID) === String(r.wdId));
+
+                                        let minAvailable = 40;
+                                        let totalAvail = 0;
+
+                                        targetWeekIndices.forEach(idx => {
+                                            const weekAlloc = resourceAllocs.filter(w => w.Week_Index === idx);
+                                            const consumedHours = weekAlloc.reduce((sum, a) => sum + (a.Hours_Allocated !== undefined ? a.Hours_Allocated : (a.Allocation * 40)), 0);
+                                            const avail = Math.max(0, 40 - consumedHours);
+
+                                            // Store weekly data for visualization
+                                            r.weeklyData.push({ weekIndex: idx, available: avail });
+
+                                            if (avail < minAvailable) minAvailable = avail;
+                                            totalAvail += avail;
+                                        });
+
+                                        if (minAvailable < hWk) return false;
+                                        r.avgAvailability = totalAvail / targetWeekIndices.length;
+                                    } else {
+                                        r.avgAvailability = 40; // Default if no dates/hours
+                                    }
+
+                                    return true;
+                                });
+
+                                // Sort by availability descending
+                                matches.sort((a, b) => (b.avgAvailability || 0) - (a.avgAvailability || 0));
+
+                                renderResults(matches, { pType, sType });
+                            });
+
+                            function renderResults(list, criteria = {}) {
+                                if (list.length === 0) {
+                                    resultsDiv.innerHTML = `<div class="p-4 text-center text-muted">No resources found matching criteria.</div>`;
+                                    finalAllocateWrapper.style.display = "none";
+                                    return;
+                                }
+
+                                let html = `
+                                    <table class="data-table" style="width:100%; font-size:13px;">
+                                        <thead>
+                                            <tr>
+                                                <th>Select</th>
+                                                <th>Name</th>
+                                                <th>Role</th>
+                                                <th>Skills Match</th>
+                                                <th>Avail. Hours/Wk</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                    `;
+
+                                list.forEach(r => {
+                                    const { pType, sType } = criteria;
+
+                                    const skillsSummary = Object.entries(r.skillLevels || {})
+                                        .filter(([k, v]) => {
+                                            if (v === 'Not Trained') return false;
+
+                                            // Show only selected skills
+                                            if (pType) {
+                                                if (pType === 'hai') {
+                                                    if (sType) return k === sType;
+                                                    return k.startsWith('hai');
+                                                }
+                                                return k === pType;
+                                            }
+                                            return true;
+                                        })
+                                        .map(([k, v]) => {
+                                            let label = k.replace('hai', 'HAI ');
+                                            if (k === 'custom') label = 'Custom';
+                                            return `${label}: ${v}`;
+                                        })
+                                        .join(', ') || 'None';
+
+                                    // Generate Availability Visualization
+                                    let availViz = '';
+                                    if (r.weeklyData && r.weeklyData.length > 0) {
+                                        availViz = '<div class="avail-viz-container">';
+                                        r.weeklyData.forEach(wd => {
+                                            const hours = wd.available;
+                                            const blocks = Math.ceil(hours / 10); // 1 block per 10 hours (max 4)
+                                            let colorClass = 'fill-red';
+                                            if (hours >= 30) colorClass = 'fill-green';
+                                            else if (hours >= 15) colorClass = 'fill-orange';
+
+                                            // Generate 4 sub-blocks
+                                            let blocksHtml = '<div class="blocks-wrapper">';
+                                            for (let i = 0; i < 4; i++) {
+                                                const filled = i < blocks ? colorClass : '';
+                                                blocksHtml += `<div class="sub-block ${filled}"></div>`;
+                                            }
+                                            blocksHtml += '</div>';
+
+                                            availViz += `
+                                                <div class="week-col" title="Week ${wd.weekIndex + 1}: ${hours.toFixed(1)}h Available">
+                                                    <span class="week-header">W${wd.weekIndex + 1}</span>
+                                                    ${blocksHtml}
+                                                </div>
+                                            `;
+                                        });
+                                        availViz += '</div>';
+                                    } else {
+                                        availViz = `<strong>${(r.avgAvailability || 0).toFixed(1)}h</strong>`;
+                                    }
+
+                                    html += `
+                                        <tr>
+                                            <td><input type="radio" name="alloc-res-pick" value="${r.name}"></td>
+                                            <td>${r.name}</td>
+                                            <td>${r.role}</td>
+                                            <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${skillsSummary}">${skillsSummary}</td>
+                                            <td>${availViz}</td>
+                                        </tr>`;
+                                });
+
+                                html += `</tbody></table>`;
+                                resultsDiv.innerHTML = html;
+                                finalAllocateWrapper.style.display = "block";
+                            }
+
+
+                            // ---------------------------
+                            // STEP 1 -> STEP 2 (NEXT)
+                            // ---------------------------
+                            finalAllocateBtn.addEventListener("click", () => {
+                                const chosen = document.querySelector('input[name="alloc-res-pick"]:checked');
+                                if (!chosen) {
+                                    alert("Please select a resource from the list.");
+                                    return;
+                                }
+
+                                // Find resource data
+                                const resourceData = (appState.data.resources || []).find(r => r.name === chosen.value);
+                                if (resourceData) {
+                                    sumName.textContent = resourceData.name;
+                                    sumRole.textContent = resourceData.role || 'N/A';
+
+                                    // Initials
+                                    const names = resourceData.name.split(' ');
+                                    const initials = names.map(n => n[0]).join('').slice(0, 2).toUpperCase();
+                                    sumInitials.textContent = initials;
+
+                                    // Dates
+                                    const start = document.getElementById("alloc-start").value;
+                                    const end = document.getElementById("alloc-end").value;
+                                    sumDates.innerHTML = `<span style="display:block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px;">Duration</span>${start} &mdash; ${end}`;
+                                }
+
+                                // Proceed to Project Selection
+                                populateProjectDropdown();
+                                toggleStep1(false);
+                                toggleStep2(true);
+                            });
+
+                            // ---------------------------
+                            // BACK TO RESOURCES
+                            // ---------------------------
+                            backBtn.addEventListener("click", () => {
+                                toggleStep2(false);
+                                toggleStep1(true);
+                            });
+
+                            // ---------------------------
+                            // CONFIRM ALLOCATION
+                            // ---------------------------
+                            confirmBtn.addEventListener("click", () => {
+                                const chosenRes = document.querySelector('input[name="alloc-res-pick"]:checked');
+                                const chosenProj = projectSelect.value;
+                                const role = document.getElementById("alloc-role").value;
+                                const start = document.getElementById("alloc-start").value;
+                                const end = document.getElementById("alloc-end").value;
+
+                                if (!chosenProj) {
+                                    alert("Please select a project.");
+                                    return;
+                                }
+
+                                // Detailed success message: Resource A is allocated to Project B as a modeller from "start date - end date"
+                                showToast(`${chosenRes.value} is allocated to ${chosenProj} as a ${role} from ${start} - ${end} (simulation).`);
+                            });
+
+                        })();
+                    </script>
+            </div>
+
+            <!-- Team Sub-View -->
+            <div id="res-tab-team" class="cockpit-view active">
+                <div class="filter-bar">
+                    <select id="manager-filter">
+                        <option value="all">All Managers</option>
+                    </select>
+                    <select id="role-filter">
+                        <option value="all">All Roles</option>
+                    </select>
+                </div>
+                <div class="team-grid" id="team-grid"></div>
+            </div>
+
+            <!-- Skills Sub-View -->
+            <div id="res-tab-skills" class="cockpit-view">
+                <div class="skill-matrix-container">
+                    <h3>Skills Matrix</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="skills-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Manager</th>
+                                    <th>Role</th>
+                                    <th>HAI Trained</th>
+                                    <th>HAI Sales</th>
+                                    <th>HAI D/I</th>
+                                    <th>HAI LT</th>
+                                    <th>HAI PF</th>
+                                    <th>Athena</th>
+                                    <th>Custom</th>
+                                </tr>
+                                <tr class="filter-row">
+                                    <th><select id="skill-filter-name" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-manager" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-role" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-trained" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-sales" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-di" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-lt" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-pf" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-athena" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                    <th><select id="skill-filter-custom" class="column-filter">
+                                            <option value="">All</option>
+                                        </select></th>
+                                </tr>
+                            </thead>
+                            <tbody id="skills-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Training Status</h3>
+                        <div class="donut-chart" id="training-chart"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Platform Skill Coverage</h3>
+                        <div class="bar-chart" id="platform-skill-chart"></div>
+                    </div>
+                </div>
+            </div>
+            </section>
+
+            <!-- Projects View -->
+            <section id="view-projects" class="view">
+                <div class="table-container">
+                    <table class="data-table" id="projects-table">
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Project Status</th>
+                                <th>Maconomy ID</th>
+                                <th>Model ID</th>
+                                <th>Model Type</th>
+                                <th>Complexity</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Health</th>
+                            </tr>
+                            <tr class="filter-row">
+                                <th><select id="filter-project-name" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th>
+                                    <select id="filter-prodstatus" class="column-filter">
+                                        <option value="">All</option>
+                                    </select>
+                                </th>
+                                <th><select id="filter-maconomy-id" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-model-id" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-model-type" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-complexity" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-start-date" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-end-date" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                                <th><select id="filter-health" class="column-filter">
+                                        <option value="">All</option>
+                                    </select></th>
+                            </tr>
+                        </thead>
+                        <tbody id="projects-list-tbody">
+                            <!-- Project list items will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="view-timeline" class="view">
+                <div class="cockpit-tabs">
+                    <button class="cockpit-tab active" data-cockpit="gantt">Project Gantt</button>
+                    <button class="cockpit-tab" data-cockpit="allocation">Employee View</button>
+                </div>
+
+                <div style="margin-bottom: 12px; display: flex; align-items: center;">
+                    <label for="timeline-project-filter"
+                        style="margin-right: 10px; font-size: 13px; color: var(--text-secondary);">Filter
+                        Project/Model:</label>
+                    <select id="timeline-project-filter" class="column-filter" style="width: 250px;">
+                        <option value="">All Projects</option>
+                    </select>
+                </div>
+
+                <div id="cockpit-gantt" class="cockpit-view active">
+                    <div class="allocation-container">
+                        <div class="allocation-grid-wrapper">
+                            <div id="gantt-grid" class="allocation-grid">
+                                <!-- Gantt rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cockpit-allocation" class="cockpit-view">
+                    <div class="allocation-container">
+                        <div class="allocation-grid-wrapper">
+                            <div id="allocation-grid" class="allocation-grid">
+                                <!-- 52-week allocation grid rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+    </div>
+    </main>
+    </div>
+
+    <script src="app.js"></script>
+    <!-- <script src="app.projects-product-patch.js"></script> -->
+</body>
+
+</html>
